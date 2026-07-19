@@ -1,0 +1,275 @@
+from IPython.display import clear_output
+import random as rd
+
+name = input("이름(1~2글자): ")
+
+while len(name) not in [1, 2]:
+    name = input("1~2글자로 입력하세요: ")
+if len(name) == 1:
+    P = name + ' '
+else:
+    P = name
+
+stun = 0
+
+miro = [
+['##','##','##','##','##','##','##','##','##','##','##','##','##','##','##','##','##'],
+['##',P,'..','..','..','OO','..','..','PF','..','..','M1','..','..','..','..','##'],
+['##','..','..','..','..','..','..','..','..','..','..','..','..','..','..','..','##'],
+['##','..','##','##','..','..','..','..','..','OO','..','..','PF','..','..','..','##'],
+['##','..','..','..','..','..','..','M2','..','..','..','..','..','..','..','..','##'],
+['##','PF','..','..','..','..','OO','..','..','..','..','##','##','..','..','..','##'],
+['##','..','..','..','..','..','..','..','K ','..','..','..','..','..','..','..','##'],
+['##','..','..','M3','..','..','..','PF','..','..','OO','..','..','..','..','..','##'],
+['##','..','..','..','..','..','..','..','..','..','..','..','..','..','..','..','##'],
+['##','..','##','..','..','PF','..','..','..','M4','..','..','..','OO','..','..','##'],
+['##','..','..','..','..','..','..','..','..','..','..','..','..','..','L ','..','##'],
+['##','##','##','##','##','##','##','##','##','##','##','##','##','##','##','##','##']
+]
+
+def m_player(y,x):
+    global p_row, p_col, sta
+
+    pr = 0
+    if miro[p_row+y][p_col+x] != '##':
+            if miro[p_row+y][p_col+x] == '..':
+                move(y,x)
+            elif miro[p_row+y][p_col+x] == 'OO':
+                if sta >= 10 and miro[p_row+2*y][p_col+2*x] != '##':
+                    sta -= 10
+                    miro[p_row+y][p_col+x] = '..'
+                    move(y,x)
+                    miro[p_row+y][p_col+x] = 'OO'
+                    pr += 1
+                else:
+                    print(f'스태미나가 {10-sta}만큼 부족합니다.')
+            elif miro[p_row+y][p_col+x] == 'E ':
+                fin(P)
+                return True
+            elif miro[p_row+y][p_col+x] == 'K ':
+                move(y,x)
+                key()
+            elif miro[p_row+y][p_col+x] in Ml:
+                miro[p_row][p_col] = '..'
+    if pr == 0:
+        sta += 5
+    if sta > 100:
+        sta = 100
+    return False
+
+def d_player(y,x):
+    global p_row, p_col, sta
+
+    if sta >= 20:
+        sta -= 20
+        if miro[p_row+2*y][p_col+2*x] != '##' and miro[p_row+y][p_col+x] != '##':
+            if miro[p_row+y][p_col+x] == '..' and miro[p_row+2*y][p_col+2*x] == '..':
+                move(2*y,2*x)
+            elif miro[p_row+y][p_col+x] == 'E ' or miro[p_row+2*y][p_col+2*x] == 'E ':
+                fin(P)
+                return True
+            elif miro[p_row+y][p_col+x] == 'K ':
+                move(2*y,2*x)
+            elif miro[p_row+2*y][p_col+2*x] == 'K ':
+                move(2*y,2*x)
+                key()
+            elif miro[p_row+y][p_col+x] in Ml or miro[p_row+2*y][p_col+2*x] in Ml:
+                miro[p_row][p_col] = '..'
+    else:
+        print(f'스태미나가 {20-sta}만큼 부족합니다.')
+    return False
+
+def j_player(y,x):
+    global p_row, p_col, sta
+
+    if sta >= 30:
+        sta -= 30
+        if miro[p_row+2*y][p_col+2*x] != '##':
+            if miro[p_row+2*y][p_col+2*x] == '..':
+                move(2*y,2*x)
+            elif miro[p_row+2*y][p_col+2*x] == 'E ':
+                fin(P)
+                return True
+            elif miro[p_row+2*y][p_col+2*x] == 'K ':
+                move(2*y,2*x)
+                key()
+            elif miro[p_row+2*y][p_col+2*x] in Ml:
+                miro[p_row][p_col] = '..'
+    else:
+        print(f'스태미나가 {30-sta}만큼 부족합니다.')
+    return False
+
+def fin(P):
+    miro[p_row][p_col] = '..'
+    clear_output(wait=True)
+    for i in miro:
+        for j in i:
+            print(j, end='')
+        print("")
+    print(f"플레이어 '{P}' 성공!")
+    return
+
+def key():
+    for row in range(len(miro)):
+        if 'L ' in miro[row]:
+            col = miro[row].index('L ')
+            miro[row][col] = 'E '
+    return 
+
+def move(a,b):
+    global p_row, p_col
+    
+    miro[p_row][p_col] = '..'
+    p_row += a
+    p_col += b
+    miro[p_row][p_col] = P
+    return
+
+def mmove(My,Mx,a,b,Mn):
+    
+    miro[My][Mx] = '..'
+    My += a
+    Mx += b
+    miro[My][Mx] = Mn
+    return
+
+def m_rmove(Mn):
+    for row in range(len(miro)):
+        if Mn in miro[row]:
+            col = miro[row].index(Mn)
+            Mx = col
+            My = row
+    nomlst = ['##','OO','PF','K ','E ','L ']+Ml
+    arr = []
+    if miro[My-1][Mx] not in nomlst:
+        arr.append('w')
+    if miro[My+1][Mx] not in nomlst:
+        arr.append('s')
+    if miro[My][Mx-1] not in nomlst:
+        arr.append('a')
+    if miro[My][Mx+1] not in nomlst:
+        arr.append('d')
+    if len(arr) == 0:
+        rarr = rd.choice(['w','a','s','d'])
+        if rarr == 'w':
+            mmove(My,Mx,-1,0,Mn)
+        elif rarr == 'a':
+            mmove(My,Mx,0,-1,Mn)
+        elif rarr == 's':
+            mmove(My,Mx,1,0,Mn)
+        elif rarr == 'd':
+            mmove(My,Mx,0,1,Mn)
+    else:
+        rarr = rd.choice(arr)
+        if rarr == 'w':
+            mmove(My,Mx,-1,0,Mn)
+        elif rarr == 'a':
+            mmove(My,Mx,0,-1,Mn)
+        elif rarr == 's':
+            mmove(My,Mx,1,0,Mn)
+        elif rarr == 'd':
+            mmove(My,Mx,0,1,Mn)
+
+def m_prt(Mn):
+    for row in range(len(miro)):
+        if Mn in miro[row]:
+            col = miro[row].index(Mn)
+            Mx = col
+            My = row
+    for i in epc:
+        Py, Px = i
+        if miro[Py-1][Px] == Mn or miro[Py+1][Px] == Mn or miro[Py][Px-1] == Mn or miro[Py][Px+1] == Mn:
+            miro[My][Mx] = '..'
+            tpy, tpx = rd.choice(epc)
+            pos = Dir.copy()
+            for i in Dir:
+                Dy, Dx = i
+                if miro[tpy+Dy][tpx+Dx] in ['##','OO']:
+                    pos.remove(i)
+            Ry, Rx = rd.choice(pos)
+            miro[tpy+Ry][tpx+Rx] = Mn
+            return
+
+def p_prt(Y, X, P):
+    for Py, Px in epc:
+        if (miro[Py-1][Px] == P or
+            miro[Py+1][Px] == P or
+            miro[Py][Px-1] == P or
+            miro[Py][Px+1] == P):
+            miro[Y][X] = '..'
+            tpy, tpx = rd.choice(epc)
+            pos = Dir.copy()
+            for Dy, Dx in Dir:
+                if miro[tpy+Dy][tpx+Dx] in ['##', 'OO']:
+                    pos.remove((Dy, Dx))
+            Ry, Rx = rd.choice(pos)
+            miro[tpy+Ry][tpx+Rx] = P
+            return (tpy+Ry, tpx+Rx)
+    return Y, X
+
+p_row = 1
+p_col = 1
+Ml = ['M'+str(i) for i in range (1,101)]
+epc = []
+for i in range(len(miro)):
+    for j in range(len(miro[i])):
+        if miro[i][j] == 'PF':
+            epc.append((i, j))
+Dir = [(-1,0),(1,0),(0,-1),(0,1)]
+sta = 100
+
+while True:
+    for i in miro:
+        for j in i:
+            print(j, end='')
+        print("")
+    print(f'X = {p_col}, Y = {p_row}')
+    print(f'stamina : {sta}')
+    while True:
+        print("""
+        기본 이동(+5 stamina)/돌 밀기(-10 stamina): w
+        대시(-20 stamina): 2w, 점프(-30 stamina): 3w 
+        """)
+        arr = input("이동 방향(w,a,s,d): ")
+        if len(arr) == 1 and arr in "wasd":
+            break
+        elif len(arr) == 2 and arr[0] in "23" and arr[1] in "wasd":
+            break
+        print("제대로 입력하세요")
+    clear_output()
+    if 'w' in arr:
+        dy, dx = -1, 0
+    elif 'a' in arr:
+        dy, dx = 0, -1
+    elif 's' in arr:
+        dy, dx = 1, 0
+    elif 'd' in arr:
+        dy, dx = 0, 1
+
+    if len(arr) == 1:
+        if m_player(dy, dx):
+            break
+    elif arr[0] == '2':
+        if d_player(dy, dx):
+            break
+    elif arr[0] == '3':
+        if j_player(dy, dx):
+            break
+    p_row, p_col = p_prt(p_row, p_col, P)
+    for m in Ml:
+        if any(m in row for row in miro):
+            m_rmove(m)
+            m_prt(m)
+            
+    isit = 0
+    for i in miro:
+        for j in i:
+            if j == P:
+                isit += 1
+    if isit == 0:
+        for i in miro:
+            for j in i:
+                print(j, end='')
+            print("")
+        print('게임 오버!')
+        break
